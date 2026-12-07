@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraud Detection</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 30px auto; padding: 0 16px; background: #f5f7fb; }
+    .card { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 18px; width: 100%; padding: 10px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; font-size: 16px; cursor: pointer; }
+    .result { margin-top: 18px; padding: 14px; border-radius: 6px; font-weight: bold; }
+    .fraud { background: #fde2e2; color: #b91c1c; }
+    .safe { background: #dcfce7; color: #166534; }
+    .error { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>Transaction Fraud Check</h2>
+  <form method="post" action="/predict">
+    <label>Type</label>
+    <select name="type">
+      {% for t in types %}
+        <option value="{{ t }}" {% if form.get('type') == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Amount</label>
+    <input name="amount" type="number" step="any" required value="{{ form.get('amount', '') }}">
+    <label>Old Balance (Sender)</label>
+    <input name="oldbalanceOrg" type="number" step="any" required value="{{ form.get('oldbalanceOrg', '') }}">
+    <label>New Balance (Sender)</label>
+    <input name="newbalanceOrig" type="number" step="any" required value="{{ form.get('newbalanceOrig', '') }}">
+    <label>Old Balance (Receiver)</label>
+    <input name="oldbalanceDest" type="number" step="any" required value="{{ form.get('oldbalanceDest', '') }}">
+    <label>New Balance (Receiver)</label>
+    <input name="newbalanceDest" type="number" step="any" required value="{{ form.get('newbalanceDest', '') }}">
+
+    <button type="submit">Check</button>
+  </form>
+
+  {% if error %}
+    <div class="result error">{{ error }}</div>
+  {% elif result %}
+    <div class="result {{ 'fraud' if result.is_fraud else 'safe' }}">
+      {{ 'FRAUD lag raha hai' if result.is_fraud else 'Safe transaction' }}
+      (probability: {{ result.fraud_probability }})
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>
